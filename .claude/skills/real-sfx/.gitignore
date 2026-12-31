@@ -1,0 +1,4 @@
+config.json
+library_index.json
+vendor/
+__pycache__/
