@@ -1,8 +1,18 @@
 import json,subprocess,numpy as np,wave
 SR=44100;TEMPO=1.11;LEAD=.12
-x=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i','au/voc.mp3','-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,np.float32)
+dec=lambda f:np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f,'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,np.float32)
+# paragraph 0 comes from the hook retake, the rest from the main take
+A0,A1=(json.load(open(f'au/{k}.json')) for k in('hk0','voc'))
+def split(A):
+    k=''.join(A['characters']).index('\n');return k,(A['character_end_times_seconds'][k-1]+A['character_start_times_seconds'][k+2])/2
+(k0,e0),(k1,e1)=split(A0),split(A1)
+x0,x1=dec('au/hk0.mp3')[:int(e0*SR)],dec('au/voc.mp3')[int(e1*SR):]
+rms=lambda q:np.sqrt(np.mean(q[abs(q)>.02]**2))
+x=np.concatenate([x0*rms(x1)/rms(x0),x1])
+a={'characters':A0['characters'][:k0]+A1['characters'][k1:]}
+for q in('character_start_times_seconds','character_end_times_seconds'):a[q]=A0[q][:k0]+[max(e0,t-e1+e0) for t in A1[q][k1:]]
 h=441;e=np.array([np.sqrt(np.mean(x[i:i+h]**2)) for i in range(0,len(x)-h,h)]);q=e<e.max()*.018
-a=json.load(open('au/voc.json'));P=[[]];w='';prev=''
+P=[[]];w='';prev=''
 for c,s,t in zip(a['characters'],a['character_start_times_seconds'],a['character_end_times_seconds']):
     if c.isspace():
         if w:P[-1].append([w,ws,we]);w=''
