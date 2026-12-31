@@ -1,0 +1,10 @@
+import gen,json,base64,uuid,urllib.request as u,concurrent.futures as cf
+def go(a):
+    n,rep=a;t=gen.S.replace('أَبل كورونا',rep)
+    d=json.load(u.urlopen(u.Request('https://api.elevenlabs.io/v1/text-to-speech/wxweiHvoC2r2jFM7mS8b/with-timestamps?output_format=mp3_44100_128',json.dumps({'text':t,'model_id':'eleven_v4','language_code':'ar','seed':1}).encode(),{'Content-Type':'application/json'}),timeout=280))
+    mp=base64.b64decode(d['audio_base64']);open(f'au/{n}.mp3','wb').write(mp);json.dump(d['alignment'],open(f'au/{n}.json','w'))
+    b=uuid.uuid4().hex
+    body=(f'--{b}\r\nContent-Disposition: form-data; name="model_id"\r\n\r\nscribe_v2\r\n--{b}\r\nContent-Disposition: form-data; name="language_code"\r\n\r\nar\r\n--{b}\r\nContent-Disposition: form-data; name="file"; filename="a.mp3"\r\nContent-Type: audio/mpeg\r\n\r\n').encode()+mp+f'\r\n--{b}--\r\n'.encode()
+    return n,rep,json.load(u.urlopen(u.Request('https://api.elevenlabs.io/v1/speech-to-text',body,{'Content-Type':'multipart/form-data; boundary='+b}),timeout=200))['text']
+with cf.ThreadPoolExecutor(3) as p:
+    for r in p.map(go,[('voa','قَبْلِ كورونا'),('vob','أَبْلِ كورونا'),('voc','قَبْل كورونا')]):print(*r,'\n')
