@@ -1,0 +1,3 @@
+import importlib.util as iu
+sp=iu.spec_from_file_location('g4','../cov4/gen.py');g=iu.module_from_spec(sp);sp.loader.exec_module(g)
+open('au/music.mp3','wb').write(g.post('music',{'prompt':'Gripping cinematic investigative underscore, instrumental, 112 bpm. Hits instantly at full tension: deep heartbeat kick, ticking hi-hat, pulsing low synth bass, dark oud ostinato, building urgency for 33 seconds, sudden stop at 35 seconds, then a confident powerful uplifting groove with strings and warm major harmony, strong final hit at 63 seconds. No vocals. Leaves midrange space for narration.','music_length_ms':70000}))
