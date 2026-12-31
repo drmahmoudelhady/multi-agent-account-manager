@@ -1,6 +1,6 @@
 import numpy as np,subprocess,json
 from scipy.ndimage import uniform_filter1d as uf
-sr=44100;D=53.9;n=int(sr*D);t=np.arange(n)/sr
+sr=44100;P=json.load(open('words.json'));LE=P[-1][-1][2]+.08;D=round(LE+1.5,1);n=int(sr*D);t=np.arange(n)/sr
 P=json.load(open('words.json'));w=lambda p,i:P[p][i][1]
 def dec(f,flt=None,norm=1):
     x=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f]+(['-af',flt] if flt else [])+['-ac','1','-ar',str(sr),'-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).astype(float);return x/abs(x).max() if norm else x
@@ -23,7 +23,7 @@ add(fx,w(6,0),heart,.4);add(fx,w(6,13)-len(ri)/sr-.12,ri,.3);add(fx,w(6,13)-on(b
 add(fx,w(7,9),heart,.45)
 e=uf(abs(co),2000);pk=np.argmax(e[:len(e)//2])/sr;add(fx,w(8,2)-pk+.0,co,.5)
 add(fx,w(9,9),boom,.6);add(fx,w(9,9)+.1,heart,.4)
-add(fx,w(10,2)-.2,sh,.42,1);add(fx,w(10,8)-len(ri)/sr,ri,.2);add(fx,52.42-on(br),br,.6,1.0)
+add(fx,w(10,2)-.2,sh,.42,1);add(fx,w(10,8)-len(ri)/sr,ri,.2);add(fx,LE-on(br),br,.6,1.0)
 mu=dec('au/music.mp3')[:n];mu=np.pad(mu,(0,n-len(mu)))
 vo=np.zeros(n);add(vo,.12,dec('vo.wav'),.9)
 env=uf(abs(vo),int(.18*sr));g=uf(1-.6*np.clip(env/.03,0,1),int(.15*sr))

@@ -1,8 +1,8 @@
 import json,subprocess,numpy as np,wave
 SR=44100;TEMPO=1.09;LEAD=.12
-x=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i','au/drama1.mp3','-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,np.float32)
+x=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i','au/eq2.mp3','-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,np.float32)
 h=441;e=np.array([np.sqrt(np.mean(x[i:i+h]**2)) for i in range(0,len(x)-h,h)]);q=e<e.max()*.018
-a=json.load(open('au/drama1.json'));P=[[]];w='';prev=''
+a=json.load(open('au/eq2.json'));P=[[]];w='';prev=''
 for c,s,t in zip(a['characters'],a['character_start_times_seconds'],a['character_end_times_seconds']):
     if c.isspace():
         if w:P[-1].append([w,ws,we]);w=''
@@ -35,5 +35,8 @@ W=wave.open('vo_t.wav','wb');W.setnchannels(1);W.setsampwidth(2);W.setframerate(
 subprocess.run(['ffmpeg','-v','error','-y','-i','vo_t.wav','-af',f'atempo={TEMPO},highpass=f=70,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120','vo.wav'])
 def mp(t):return (t-sum(min(max(t-s,0),z-s) for s,z in cuts))/TEMPO+LEAD
 P=[[[w,round(mp(s),3),round(mp(t),3)] for w,s,t in p] for p in P]
+DP=json.load(open('words-old.json'))
+assert [len(p) for p in P]==[len(p) for p in DP]
+P=[[[d[0],*w[1:]] for d,w in zip(a,b)] for a,b in zip(DP,P)]
 json.dump(P,open('words.json','w'),ensure_ascii=False)
 for i,p in enumerate(P):print(i,' '.join(f'{w}@{s:.2f}' for w,s,t in p),'end',p[-1][2])
